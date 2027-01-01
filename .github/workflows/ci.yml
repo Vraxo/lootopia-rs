@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: never
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: "stable"
+
+      - name: Install Bevy native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev libx11-dev libwayland-dev
+
+      - name: cargo check (workspace, all targets)
+        run: |
+          cargo check --workspace --all-targets 2>&1 | tee check.log
+          exit ${PIPESTATUS[0]}
+
+      - name: cargo test (pure logic crates)
+        run: |
+          cargo test -p lootopia-core -p lootopia-protocol -p lootopia-sim -p lootopia-server 2>&1 | tee test.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Surface errors as annotations
+        if: always()
+        run: |
+          strip_ansi() { sed -e 's/\x1b\[[0-9;]*[a-zA-Z]//g' "$1"; }
+          SUMMARY=""
+          for f in test.log check.log; do
+            [ -f "$f" ] || continue
+            CLEAN=$(strip_ansi "$f")
+            HITS=$(printf '%s\n' "$CLEAN" | grep -E -A2 "^(error|warning: unused|thread .* panicked at|failures:|test result: FAILED|assertion)" | head -30)
+            if [ -n "$HITS" ]; then
+              SUMMARY="${SUMMARY}===== $f =====|$HITS"
+            fi
+            if [ "$f" = "check.log" ] && printf '%s\n' "$CLEAN" | grep -q "Finished"; then
+              continue
+            fi
+            TAIL=$(printf '%s\n' "$CLEAN" | tail -14 | tr '\n' '|')
+            SUMMARY="${SUMMARY}===== $f (last lines) =====|$TAIL"
+          done
+          echo "::error::$(printf '%s' "$SUMMARY" | head -c 3800)"
+
+      - name: Post logs to PR
+        if: always() && github.event_name == 'pull_request' && failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## CI failure details"
+            for f in check.log test.log; do
+              if [ -f "$f" ]; then
+                echo ""
+                echo "### $f (last 80 lines)"
+                echo '```'
+                tail -80 "$f"
+                echo '```'
+              fi
+            done
+          } > ci_body.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file ci_body.md
+
+      - name: Upload CI logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: |
+            check.log
+            test.log
+          if-no-files-found: ignore
