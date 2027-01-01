@@ -7,12 +7,12 @@
 //! are merged here for a smaller baseline; per-tile culling returns with
 //! the vegetation pass).
 
-use bevy::math::primitives::{Capsule3d, Cylinder3d, Plane3d};
+use bevy::math::primitives::{Capsule3d, Cylinder, Plane3d};
 use bevy::pbr::StandardMaterial;
 use bevy::prelude::*;
-use bevy::render::mesh::{Mesh, Meshable};
+use bevy::render::mesh::{Indices, Mesh, Meshable};
 use bevy::render::render_asset::RenderAssetUsages;
-use bevy::render::render_resource::{Indices, PrimitiveTopology};
+use bevy::render::render_resource::PrimitiveTopology;
 use lootopia_core::terrain::{height_grid, terrain_profile_at, SEA_LEVEL, TERRAIN_HALF_SIZE, TERRAIN_SEGMENTS, TERRAIN_SIZE};
 
 /// Sun position relative to the island, matching the original's sky rig.
@@ -51,7 +51,7 @@ fn setup_lighting(mut commands: Commands) {
 fn build_island(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials: ResMut<Assets<StandardMaterial>>) {
     let terrain_mat = materials.add(StandardMaterial {
         base_color: Color::srgb(0.30, 0.46, 0.20),
-        roughness: 1.0,
+        perceptual_roughness: 1.0,
         metallic: 0.0,
         ..default()
     });
@@ -107,7 +107,7 @@ fn build_island(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut ma
     // with the backdrop system.
     let sea_mat = materials.add(StandardMaterial {
         base_color: Color::srgb(0.14, 0.33, 0.42),
-        roughness: 0.25,
+        perceptual_roughness: 0.25,
         metallic: 0.1,
         ..default()
     });
@@ -122,14 +122,14 @@ fn build_island(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut ma
     // village kit is ported.
     let poi_mat = materials.add(StandardMaterial {
         base_color: Color::srgb(0.75, 0.62, 0.35),
-        roughness: 0.9,
+        perceptual_roughness: 0.9,
         ..default()
     });
     for (i, &(x, z)) in lootopia_core::terrain::POI_CENTERS.iter().enumerate() {
         let y = lootopia_core::terrain::terrain_height_at(x, z);
         commands.spawn((
             Name::new(format!("poi-{i}")),
-            Mesh3d(meshes.add(Mesh::from(Cylinder3d::new(0.4, 3.0)))),
+            Mesh3d(meshes.add(Mesh::from(Cylinder::new(0.4, 3.0)))),
             MeshMaterial3d(poi_mat.clone()),
             Transform::from_xyz(x, y + 1.5, z),
         ));

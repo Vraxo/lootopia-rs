@@ -100,12 +100,12 @@ fn enter_match(
     let mesh = meshes.add(character_mesh());
     let player_mat = materials.add(StandardMaterial {
         base_color: Color::srgb(0.20, 0.50, 0.90),
-        roughness: 0.6,
+        perceptual_roughness: 0.6,
         ..default()
     });
     let bot_mat = materials.add(StandardMaterial {
         base_color: Color::srgb(0.85, 0.30, 0.25),
-        roughness: 0.6,
+        perceptual_roughness: 0.6,
         ..default()
     });
 
@@ -134,14 +134,14 @@ fn exit_match(mut commands: Commands, mut actors: ResMut<ActorEntities>) {
 }
 
 /// Advance the match clock: storm closing + storm damage.
-fn sim_tick(sim: ResMut<Sim>, time: Res<Time>) {
+fn sim_tick(mut sim: ResMut<Sim>, time: Res<Time>) {
     let dt = time.delta_secs().clamp(1e-5, 1.0 / 20.0);
     sim.0.tick_storm(dt);
 }
 
 /// Keyboard/mouse → simulation input for the local player.
 fn player_step(
-    sim: ResMut<Sim>,
+    mut sim: ResMut<Sim>,
     mut flags: ResMut<PlayerFlags>,
     rig: Res<CameraRig>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -306,7 +306,7 @@ fn player_step(
 }
 
 /// Bots: decide + integrate one step each.
-fn bots_step(sim: ResMut<Sim>, time: Res<Time>) {
+fn bots_step(mut sim: ResMut<Sim>, time: Res<Time>) {
     let world = &mut sim.0;
     let dt = time.delta_secs().clamp(1e-5, 1.0 / 20.0);
     let bot_ids: Vec<ActorId> = world.actors.iter().filter(|a| a.is_bot).map(|a| a.id).collect();

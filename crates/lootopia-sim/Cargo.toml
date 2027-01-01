@@ -8,8 +8,6 @@ repository.workspace = true
 
 [dependencies]
 lootopia-core = { path = "../lootopia-core" }
-lootopia-protocol = { path = "../lootopia-protocol" }
 serde.workspace = true
 glam.workspace = true
 rand.workspace = true
-thiserror.workspace = true

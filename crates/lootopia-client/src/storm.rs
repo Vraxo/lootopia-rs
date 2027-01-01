@@ -2,7 +2,7 @@
 //! authoritative radius from `lootopia-core::storm`. The shader work
 //! (churn, ceiling, fog integration) lands with the rendering phase.
 
-use bevy::math::primitives::Cylinder3d;
+use bevy::math::primitives::Cylinder;
 use bevy::pbr::StandardMaterial;
 use bevy::prelude::*;
 
@@ -29,7 +29,7 @@ impl Plugin for StormPlugin {
 }
 
 fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials: ResMut<Assets<StandardMaterial>>) {
-    let mesh = meshes.add(Mesh::from(Cylinder3d::new(1.0, 1.0)));
+    let mesh = meshes.add(Mesh::from(Cylinder::new(1.0, 1.0)));
     let material = materials.add(StandardMaterial {
         base_color: Color::srgba(0.55, 0.28, 0.65, 0.30),
         alpha_mode: AlphaMode::Blend,
