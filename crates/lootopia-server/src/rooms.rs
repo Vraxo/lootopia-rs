@@ -193,3 +193,59 @@ impl Rooms {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn state(x: f32, y: f32, z: f32) -> PlayerStateMessage {
+        PlayerStateMessage {
+            x, y, z, yaw: 0.0, pitch: 0.0, face: 0.0, speed: 0.0,
+            crouched: false, dir: 0, sliding: false, aiming: false,
+            airborne: false, weapon: 0, health: 100.0, alive: true,
+        }
+    }
+
+    #[test]
+    fn relay_and_authoritative_hit() {
+        let rooms = Rooms::new();
+        let (a, _rx_a) = rooms.join(JoinMessage { name: "a".into(), playlist: "solo".into() });
+        let (b, rx_b) = rooms.join(JoinMessage { name: "b".into(), playlist: "solo".into() });
+
+        rooms.update_state(a, state(0.0, 0.0, 0.0));
+        rooms.update_state(b, state(0.0, 0.0, 10.0));
+
+        // a shoots straight at b: the shared combat resolver applies the damage.
+        rooms.handle_shot(
+            a,
+            ShotMessage { from_x: 0.0, from_y: 1.5, from_z: 0.0, dir_x: 0.0, dir_y: 0.0, dir_z: 1.0, weapon: 0 },
+        );
+        rooms.tick();
+
+        let msg = rx_b.try_recv().expect("roster broadcast");
+        assert!(msg.contains(r#""type":"roster""#));
+        assert!(msg.contains("78"), "b should have 78 hp after a 22 damage rifle hit: {msg}");
+    }
+
+    #[test]
+    fn storm_damage_is_server_authoritative() {
+        let rooms = Rooms::new();
+        let (a, _rx) = rooms.join(JoinMessage { name: "a".into(), playlist: "solo".into() });
+        rooms.update_state(a, state(200.0, 0.0, 0.0));
+        for _ in 0..100 {
+            rooms.tick();
+        }
+        let mut inner = rooms.inner.lock().unwrap();
+        let room = inner.rooms.values().next().unwrap();
+        let hp = room.peers.values().next().unwrap().state.as_ref().unwrap().health;
+        assert!(hp < 100.0, "storm outside the eye should damage the peer, hp={hp}");
+    }
+
+    #[test]
+    fn leave_cleans_empty_rooms() {
+        let rooms = Rooms::new();
+        let (a, _rx) = rooms.join(JoinMessage { name: "a".into(), playlist: "duos".into() });
+        rooms.leave(a);
+        assert!(rooms.inner.lock().unwrap().rooms.is_empty());
+    }
+}

@@ -33,7 +33,7 @@ jobs:
 
       - name: cargo test (pure logic crates)
         run: |
-          cargo test -p lootopia-core -p lootopia-protocol -p lootopia-sim 2>&1 | tee test.log
+          cargo test -p lootopia-core -p lootopia-protocol -p lootopia-sim -p lootopia-server 2>&1 | tee test.log
           exit ${PIPESTATUS[0]}
 
       - name: Surface errors as annotations
