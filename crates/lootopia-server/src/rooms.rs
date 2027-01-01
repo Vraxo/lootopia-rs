@@ -210,7 +210,7 @@ mod tests {
     fn relay_and_authoritative_hit() {
         let rooms = Rooms::new();
         let (a, _rx_a) = rooms.join(JoinMessage { name: "a".into(), playlist: "solo".into() });
-        let (b, rx_b) = rooms.join(JoinMessage { name: "b".into(), playlist: "solo".into() });
+        let (b, mut rx_b) = rooms.join(JoinMessage { name: "b".into(), playlist: "solo".into() });
 
         rooms.update_state(a, state(0.0, 0.0, 0.0));
         rooms.update_state(b, state(0.0, 0.0, 10.0));
@@ -235,7 +235,7 @@ mod tests {
         for _ in 0..100 {
             rooms.tick();
         }
-        let mut inner = rooms.inner.lock().unwrap();
+        let inner = rooms.inner.lock().unwrap();
         let room = inner.rooms.values().next().unwrap();
         let hp = room.peers.values().next().unwrap().state.as_ref().unwrap().health;
         assert!(hp < 100.0, "storm outside the eye should damage the peer, hp={hp}");
