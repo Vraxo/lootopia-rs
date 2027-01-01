@@ -87,14 +87,17 @@ impl World {
                 actor.health.damage(dmg as f32 * dt);
             }
         }
-        // End when one team remains (or none).
+        // End when one team remains (or none) — but only once somebody has
+        // actually been eliminated: a lone player alive from the first tick
+        // has not won anything yet.
         let alive_teams: std::collections::HashSet<Team> = self
             .actors
             .iter()
             .filter(|a| a.health.is_alive())
             .map(|a| a.team)
             .collect();
-        if alive_teams.len() <= 1 && !self.actors.is_empty() {
+        let any_eliminated = self.actors.iter().any(|a| !a.health.is_alive());
+        if alive_teams.len() <= 1 && any_eliminated && !self.actors.is_empty() {
             self.phase = MatchPhase::Ended;
         }
     }
