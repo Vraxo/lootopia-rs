@@ -22,7 +22,21 @@ jobs:
           sudo apt-get install -y libasound2-dev libudev-dev libx11-dev libwayland-dev
 
       - name: cargo check (workspace, all targets)
-        run: cargo check --workspace --all-targets
+        run: |
+          cargo check --workspace --all-targets 2>&1 | tee check.log
+          exit ${PIPESTATUS[0]}
 
       - name: cargo test (pure logic crates)
-        run: cargo test -p lootopia-core -p lootopia-protocol -p lootopia-sim
+        run: |
+          cargo test -p lootopia-core -p lootopia-protocol -p lootopia-sim 2>&1 | tee test.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Upload CI logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: |
+            check.log
+            test.log
+          if-no-files-found: ignore
