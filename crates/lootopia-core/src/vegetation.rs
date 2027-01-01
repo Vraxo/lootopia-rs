@@ -51,8 +51,8 @@ pub fn vegetation_instances(seed: u64) -> Vec<VegetationInstance> {
         let mut x = -WORLD_LIMIT;
         while x <= WORLD_LIMIT {
             x += TREE_GRID_STEP;
-            let px = x + rng.range(-2.6, 2.6);
-            let pz = z + rng.range(-2.6, 2.6);
+            let px = (x + rng.range(-2.6, 2.6)).clamp(-WORLD_LIMIT, WORLD_LIMIT);
+            let pz = (z + rng.range(-2.6, 2.6)).clamp(-WORLD_LIMIT, WORLD_LIMIT);
             if let Some(inst) = tree_at(px, pz, &mut rng) {
                 out.push(inst);
             }
@@ -65,8 +65,8 @@ pub fn vegetation_instances(seed: u64) -> Vec<VegetationInstance> {
         let mut x = -WORLD_LIMIT;
         while x <= WORLD_LIMIT {
             x += ROCK_GRID_STEP;
-            let px = x + rng.range(-3.5, 3.5);
-            let pz = z + rng.range(-3.5, 3.5);
+            let px = (x + rng.range(-3.5, 3.5)).clamp(-WORLD_LIMIT, WORLD_LIMIT);
+            let pz = (z + rng.range(-3.5, 3.5)).clamp(-WORLD_LIMIT, WORLD_LIMIT);
             if let Some(inst) = rock_at(px, pz, &mut rng) {
                 out.push(inst);
             }
