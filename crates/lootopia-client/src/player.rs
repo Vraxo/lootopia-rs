@@ -166,29 +166,39 @@ fn player_step(
         player.yaw = rig.yaw;
         player.pitch = rig.pitch;
 
-        // Slide trigger: hold Ctrl while sprinting on the ground; a quick
-        // tap toggles crouch instead (original `updateSlideTrigger`).
-        if flags.crouch_held_time >= 0.0 {
-            flags.crouch_held_time += dt;
-            if flags.crouch_held_time >= SLIDE_HOLD_TIME {
-                flags.crouch_held_time = -1.0;
-                let speed = (player.motion.vx * player.motion.vx + player.motion.vz * player.motion.vz).sqrt();
-                let eligible = player.grounded
-                    && !player.aiming
-                    && shift
-                    && (x != 0.0 || z != 0.0)
-                    && speed >= SLIDE_MIN_ENTRY_SPEED;
-                if eligible {
-                    let (ex, ez) = slide_entry_velocity(player.motion.vx, player.motion.vz);
-                    player.motion.vx = ex;
-                    player.motion.vz = ez;
-                    player.slide = Some(SlideState { vx: ex, vz: ez, time: 0.0 });
-                    player.sliding = true;
-                } else {
-                    flags.crouch_toggled = !flags.crouch_toggled;
-                }
+    // Slide trigger: hold Ctrl while sprinting on the ground; a quick tap
+    // toggles crouch instead (original `updateSlideTrigger`).
+    if keys.just_pressed(KeyCode::ControlLeft) || keys.just_pressed(KeyCode::ControlRight) {
+        flags.crouch_held_time = 0.0;
+    }
+    if !ctrl && flags.crouch_held_time >= 0.0 {
+        // Released before the slide threshold: a plain crouch toggle.
+        if flags.crouch_held_time < SLIDE_HOLD_TIME {
+            flags.crouch_toggled = !flags.crouch_toggled;
+        }
+        flags.crouch_held_time = -1.0;
+    }
+    if flags.crouch_held_time >= 0.0 {
+        flags.crouch_held_time += dt;
+        if flags.crouch_held_time >= SLIDE_HOLD_TIME {
+            flags.crouch_held_time = -1.0;
+            let speed = (player.motion.vx * player.motion.vx + player.motion.vz * player.motion.vz).sqrt();
+            let eligible = player.grounded
+                && !player.aiming
+                && shift
+                && (x != 0.0 || z != 0.0)
+                && speed >= SLIDE_MIN_ENTRY_SPEED;
+            if eligible {
+                let (ex, ez) = slide_entry_velocity(player.motion.vx, player.motion.vz);
+                player.motion.vx = ex;
+                player.motion.vz = ez;
+                player.slide = Some(SlideState { vx: ex, vz: ez, time: 0.0 });
+                player.sliding = true;
+            } else {
+                flags.crouch_toggled = !flags.crouch_toggled;
             }
         }
+    }
 
         let sliding = player.slide.is_some();
         let crouched = flags.crouch_toggled || sliding;
@@ -315,7 +325,10 @@ fn bots_step(mut sim: ResMut<Sim>, time: Res<Time>) {
         // Movement + stance first; collect a shot to resolve afterwards.
         let mut pending: Option<(Shot, String)> = None;
         {
-            let Some(bot) = world.actor_mut(id) else { continue };
+            // Index access (not `actor_mut`) so the actors borrow stays
+            // disjoint from the colliders borrow in `move_body` below.
+            let Some(index) = world.actors.iter().position(|a| a.id == id) else { continue };
+            let bot = &mut world.actors[index];
             bot.yaw = input.aim_yaw;
             bot.pitch = input.aim_pitch;
             let wading = lootopia_core::movement::wading_factor(bot.position.y);
@@ -359,7 +372,7 @@ fn bots_step(mut sim: ResMut<Sim>, time: Res<Time>) {
 }
 
 /// Copy simulation state onto the placeholder meshes.
-fn sync_visuals(sim: Res<Sim>, actors: Res<ActorEntities>, mut visuals: Query<(&CharacterVisual, &mut Transform)>) {
+fn sync_visuals(sim: Res<Sim>, mut visuals: Query<(&CharacterVisual, &mut Transform)>) {
     for (visual, mut transform) in &mut visuals {
         let Some(actor) = sim.0.actor(visual.actor) else { continue };
         transform.translation = actor.position;

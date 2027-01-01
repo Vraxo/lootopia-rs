@@ -9,7 +9,6 @@ repository.workspace = true
 [dependencies]
 lootopia-core = { path = "../lootopia-core" }
 lootopia-sim = { path = "../lootopia-sim" }
-lootopia-protocol = { path = "../lootopia-protocol" }
 bevy.workspace = true
 serde.workspace = true
 glam.workspace = true
