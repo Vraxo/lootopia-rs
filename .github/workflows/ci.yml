@@ -43,14 +43,13 @@ jobs:
             CLEAN=$(strip_ansi "$f")
             HITS=$(printf '%s\n' "$CLEAN" | grep -E -A2 "^(error|warning: unused|thread .* panicked at|failures:|test result: FAILED|assertion)" | head -40)
             if [ -n "$HITS" ]; then
-              SUMMARY="$SUMMARY===== $f ====
-$HITS"
+              SUMMARY="${SUMMARY}===== $f =====|$HITS"
             else
-              SUMMARY="$SUMMARY===== $f (tail) ====
-$(printf '%s\n' "$CLEAN" | tail -8)"
+              TAIL=$(printf '%s\n' "$CLEAN" | tail -8 | tr '\n' '|')
+              SUMMARY="${SUMMARY}===== $f (tail) =====|$TAIL"
             fi
           done
-          echo "::error::$(printf '%s' "$SUMMARY" | head -c 3500 | tr '\n' '|')"
+          echo "::error::$(printf '%s' "$SUMMARY" | head -c 3500)"
 
       - name: Upload CI logs
         if: always()
