@@ -41,15 +41,14 @@ jobs:
           for f in check.log test.log; do
             [ -f "$f" ] || continue
             CLEAN=$(strip_ansi "$f")
-            HITS=$(printf '%s\n' "$CLEAN" | grep -E -A2 "^(error|warning: unused|thread .* panicked at|failures:|test result: FAILED|assertion)" | head -40)
+            HITS=$(printf '%s\n' "$CLEAN" | grep -E -A2 "^(error|warning: unused|thread .* panicked at|failures:|test result: FAILED|assertion)" | head -30)
             if [ -n "$HITS" ]; then
               SUMMARY="${SUMMARY}===== $f =====|$HITS"
-            else
-              TAIL=$(printf '%s\n' "$CLEAN" | tail -8 | tr '\n' '|')
-              SUMMARY="${SUMMARY}===== $f (tail) =====|$TAIL"
             fi
+            TAIL=$(printf '%s\n' "$CLEAN" | tail -14 | tr '\n' '|')
+            SUMMARY="${SUMMARY}===== $f (last lines) =====|$TAIL"
           done
-          echo "::error::$(printf '%s' "$SUMMARY" | head -c 3500)"
+          echo "::error::$(printf '%s' "$SUMMARY" | head -c 3800)"
 
       - name: Upload CI logs
         if: always()
