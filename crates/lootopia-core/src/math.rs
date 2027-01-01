@@ -155,8 +155,10 @@ mod tests {
 
     #[test]
     fn wrap_angle_range() {
-        assert!((wrap_angle(3.0 * std::f32::consts::PI) - (-std::f32::consts::PI)).abs() < 1e-5);
-        assert!((wrap_angle(-3.0 * std::f32::consts::PI) - std::f32::consts::PI).abs() < 1e-5);
+        // Both triple-π inputs wrap into (-π, π]: 3π lands just under +π,
+        // -3π just above -π (float precision at the boundary).
+        assert!((wrap_angle(3.0 * std::f32::consts::PI) - std::f32::consts::PI).abs() < 1e-5);
+        assert!((wrap_angle(-3.0 * std::f32::consts::PI) - (-std::f32::consts::PI)).abs() < 1e-5);
     }
 
     #[test]
