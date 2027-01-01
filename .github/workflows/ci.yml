@@ -38,12 +38,15 @@ jobs:
         run: |
           strip_ansi() { sed -e 's/\x1b\[[0-9;]*[a-zA-Z]//g' "$1"; }
           SUMMARY=""
-          for f in check.log test.log; do
+          for f in test.log check.log; do
             [ -f "$f" ] || continue
             CLEAN=$(strip_ansi "$f")
             HITS=$(printf '%s\n' "$CLEAN" | grep -E -A2 "^(error|warning: unused|thread .* panicked at|failures:|test result: FAILED|assertion)" | head -30)
             if [ -n "$HITS" ]; then
               SUMMARY="${SUMMARY}===== $f =====|$HITS"
+            fi
+            if [ "$f" = "check.log" ] && printf '%s\n' "$CLEAN" | grep -q "Finished"; then
+              continue
             fi
             TAIL=$(printf '%s\n' "$CLEAN" | tail -14 | tr '\n' '|')
             SUMMARY="${SUMMARY}===== $f (last lines) =====|$TAIL"
