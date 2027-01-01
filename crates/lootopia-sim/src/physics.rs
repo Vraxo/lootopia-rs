@@ -75,7 +75,7 @@ pub fn move_body(actor: &mut Actor, vx: f32, vz: f32, dt: f32, colliders: &[Coll
         pos.y += actor.motion.vy * dt;
         if pos.y <= ground {
             pos.y = ground;
-            actor.move.vy = 0.0;
+            actor.motion.vy = 0.0;
             actor.grounded = true;
         }
     }
@@ -89,7 +89,7 @@ pub fn move_body(actor: &mut Actor, vx: f32, vz: f32, dt: f32, colliders: &[Coll
 pub fn jump(actor: &mut Actor) {
     if actor.grounded {
         actor.grounded = false;
-        actor.move.vy = JUMP_VELOCITY;
+        actor.motion.vy = JUMP_VELOCITY;
     }
 }
 
