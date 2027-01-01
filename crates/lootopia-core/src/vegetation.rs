@@ -25,7 +25,7 @@ pub enum VegetationKind {
     Rock,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VegetationInstance {
     pub kind: VegetationKind,
     pub x: f32,
