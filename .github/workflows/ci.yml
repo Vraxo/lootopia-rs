@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CARGO_TERM_COLOR: never
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +55,25 @@ jobs:
             SUMMARY="${SUMMARY}===== $f (last lines) =====|$TAIL"
           done
           echo "::error::$(printf '%s' "$SUMMARY" | head -c 3800)"
+
+      - name: Post logs to PR
+        if: always() && github.event_name == 'pull_request' && failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## CI failure details"
+            for f in check.log test.log; do
+              if [ -f "$f" ]; then
+                echo ""
+                echo "### $f (last 80 lines)"
+                echo '```'
+                tail -80 "$f"
+                echo '```'
+              fi
+            done
+          } > ci_body.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file ci_body.md
 
       - name: Upload CI logs
         if: always()
