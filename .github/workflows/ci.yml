@@ -37,20 +37,20 @@ jobs:
         if: always()
         run: |
           strip_ansi() { sed -e 's/\x1b\[[0-9;]*[a-zA-Z]//g' "$1"; }
+          SUMMARY=""
           for f in check.log test.log; do
             [ -f "$f" ] || continue
-            MATCHES=$(strip_ansi "$f" | grep -E -A3 "^(error|warning: unused)" | sort -u | head -25)
-            if [ -n "$MATCHES" ]; then
-              printf '%s\n' "$MATCHES" | while IFS= read -r line; do
-                echo "::error::${line:0:300}"
-              done
+            CLEAN=$(strip_ansi "$f")
+            HITS=$(printf '%s\n' "$CLEAN" | grep -E -A2 "^(error|warning: unused|thread .* panicked at|failures:|test result: FAILED|assertion)" | head -40)
+            if [ -n "$HITS" ]; then
+              SUMMARY="$SUMMARY===== $f ====
+$HITS"
             else
-              echo "::error::no pattern matches — last 15 lines of $f:"
-              strip_ansi "$f" | tail -15 | while IFS= read -r line; do
-                echo "::error::${line:0:300}"
-              done
+              SUMMARY="$SUMMARY===== $f (tail) ====
+$(printf '%s\n' "$CLEAN" | tail -8)"
             fi
           done
+          echo "::error::$(printf '%s' "$SUMMARY" | head -c 3500 | tr '\n' '|')"
 
       - name: Upload CI logs
         if: always()
