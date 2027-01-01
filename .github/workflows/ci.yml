@@ -31,6 +31,22 @@ jobs:
           cargo test -p lootopia-core -p lootopia-protocol -p lootopia-sim 2>&1 | tee test.log
           exit ${PIPESTATUS[0]}
 
+      - name: Surface errors as annotations
+        if: always()
+        run: |
+          for f in check.log test.log; do
+            [ -f "$f" ] || continue
+            grep -E "^error(\[E[0-9]+\])?:|^error:|^warning: unused" "$f" | sort -u | head -25 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            # Context: first 40 lines after the first error block markers
+            awk '/^error/{found=1} found && c<40 {print; c++}' "$f" | head -40 > errors_context.txt
+            if [ -s errors_context.txt ]; then
+              echo "===== $f context ====="
+              cat errors_context.txt
+            fi
+          done
+
       - name: Upload CI logs
         if: always()
         uses: actions/upload-artifact@v4
