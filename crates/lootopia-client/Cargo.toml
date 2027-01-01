@@ -1,0 +1,17 @@
+[package]
+name = "lootopia-client"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+lootopia-core = { path = "../lootopia-core" }
+lootopia-sim = { path = "../lootopia-sim" }
+lootopia-protocol = { path = "../lootopia-protocol" }
+bevy.workspace = true
+serde.workspace = true
+glam.workspace = true
+rand.workspace = true
+thiserror.workspace = true
