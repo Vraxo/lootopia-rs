@@ -97,7 +97,7 @@ pub fn trail_distance(x: f32, z: f32) -> f32 {
 }
 
 pub fn poi_yard_factor(x: f32, z: f32) -> f32 {
-    let mut yard = 0.0;
+    let mut yard: f32 = 0.0;
     for (i, &(px, pz)) in POI_CENTERS.iter().enumerate() {
         if px == SNOW_CENTER.0 && pz == SNOW_CENTER.1 {
             continue;
@@ -178,7 +178,7 @@ fn scenery_height_at(x: f32, z: f32) -> f32 {
 
 fn natural_height_at(x: f32, z: f32) -> f32 {
     let r = (x * x + z * z).sqrt();
-    let mut poi_flat = 1.0;
+    let mut poi_flat: f32 = 1.0;
     let mut poi_near = f32::INFINITY;
     for &(px, pz) in &POI_CENTERS {
         let d = ((x - px) * (x - px) + (z - pz) * (z - pz)).sqrt();
