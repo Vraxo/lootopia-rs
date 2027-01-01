@@ -14,6 +14,7 @@ mod hud;
 mod island;
 mod player;
 mod storm;
+mod vegetation;
 
 fn main() {
     App::new()
@@ -29,6 +30,7 @@ fn main() {
             }),
             game_state::GameStatePlugin,
             island::IslandPlugin,
+            vegetation::VegetationPlugin,
             player::PlayerPlugin,
             camera::CameraPlugin,
             storm::StormPlugin,

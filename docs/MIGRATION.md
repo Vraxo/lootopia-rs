@@ -28,9 +28,10 @@ Assets and procedural algorithms are reused; code structure is not.
 | `game/world/roads.ts` | scenic road mesh + fences | pending | planned |
 | `game/world/sky.ts` | gradient + sun + clouds dome, PMREM env | pending (Bevy sky material) | planned |
 | `game/world/csm.ts` | 3-cascade texel-snapped shadows | Bevy directional cascades | planned |
-| `game/world/surface/*` | packed-KTX2 PBR splat materials | Bevy custom material + KTX2 loader | planned |
+| `game/world/surface/*` | packed-KTX2 PBR splat materials | `core::biome` vertex colours (same masks) → KTX2 upgrade | baseline (colours) |
+| `game/world/biomes.ts` | ecology masks (woodland/conifer/tall grass) | `core::biome` masks, shared by colours + placement | done |
 | `game/world/foliage/grassField.ts` | streamed GPU grass tiles, wind, player push | Bevy instance material, ported algorithm | planned |
-| `game/world/vegetation/*` | species geometry, InstanceField cross-dissolve LOD, VegetationDirector | Rust geometry gen + instance render system | planned |
+| `game/world/vegetation/*` | species geometry, InstanceField cross-dissolve LOD, VegetationDirector | `core::vegetation` placement + `client::vegetation` primitives → per-species gen + instancing | baseline (placement) |
 | `game/world/structures/*` | cottage kit, doors, interiors, lamps | Rust builders + colliders (same indices) | planned |
 | `game/world/snow.ts` | snow biome, snowman POI | port with world gen | planned |
 | `game/world/stormWall.ts` | storm volume, storm fog injection | `client::storm` baseline → shader port | baseline |

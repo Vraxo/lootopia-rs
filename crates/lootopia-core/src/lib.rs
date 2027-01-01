@@ -9,11 +9,14 @@
 //! - [`rng`] seeded RNG (deterministic worldgen only)
 //! - [`noise`] value noise / fBm
 //! - [`terrain`] island height field, roads, trails, biome masks
+//! - [`biome`] ecology masks + terrain vertex colours
+//! - [`vegetation`] deterministic tree/rock placement
 //! - [`storm`] storm timing + damage rules
 //! - [`weapons`] weapon table (data, not branches)
 //! - [`movement`] UE-style ground integrator + slide physics
 //! - [`collider`] analytic collider vocabulary (cylinder/box)
 
+pub mod biome;
 pub mod collider;
 pub mod math;
 pub mod movement;
@@ -21,4 +24,5 @@ pub mod noise;
 pub mod rng;
 pub mod storm;
 pub mod terrain;
+pub mod vegetation;
 pub mod weapons;

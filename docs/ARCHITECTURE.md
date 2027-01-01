@@ -183,23 +183,24 @@ The Bevy-native translation, in dependency order:
    lattice (inner 1 m mesh + 4/8/16 m rings, seam-free normals from
    padded samples), directional sun with shadow maps, ambient sky tone,
    sea plane, storm wall cylinder.
-2. **[next] Terrain materials** — KTX2 loading (Bevy reads KTX2 natively;
-   the Basis-packed XXXY normal + AO-in-alpha layout gets a custom
-   `Material` with a small shader: unpack normal RG→XYZ reconstruct,
-   read AO from alpha), splat by the same masks the placement code
-   uses (one source of truth in `lootopia-core::terrain`).
-3. **[next] Vegetation** — Bevy custom materials:
-   - grass: world-anchored streamed tiles, per-tuft instance data,
-     blade geometry generated in Rust (port of `plantGeometry`/`grassField`),
-     wind + player-push in the vertex shader, no-LOD-line distance fade.
-   - trees/rocks/understory: Rust-generated geometry per species
-     (port `treeSpecies`/`rocks`/`understoryPlants`), GPU-instanced via
-     Bevy's `InstanceBuffer`/custom material with per-instance LOD fade
-     (cross-dissolve shader, port of `patchLodFade`), scale-aware LOD
-     distances, `VegetationDirector` becomes a render-system that
-     compiles visible instance buffers only when the camera moves
-     meaningfully — direct translation of the original's budget-conscious
-     design, now data-parallel via `ParallelIterator`.
+2. **[done, asset-free] Terrain materials** — the splat masks in
+   `lootopia-core::biome` drive a per-vertex colour field (linear
+   `ATTRIBUTE_COLOR` on every terrain patch, one material for all);
+   the ecology masks, roads, trails, beach, seabed and snow cap read
+   exactly the same functions the original splats from. The KTX2
+   upgrade (Basis-packed XXXY normal + AO-in-alpha, custom `Material`
+   shader) supersedes this when the texture pipeline lands — same
+   masks, textures instead of colours.
+3. **[baseline done] Vegetation** — deterministic placement from
+   `lootopia-core::vegetation` (seeded jittered grid filtered by the
+   shared ecology masks: groves/glades, conifer mix, road/trail/yard
+   clearance, slope limits), rendered as parented primitive groups
+   over four shared meshes/materials. Remaining work: per-species
+   generated geometry (port `treeSpecies`/`rocks`/`understoryPlants`),
+   GPU instancing with per-instance LOD fade (cross-dissolve, port of
+   `patchLodFade`), scale-aware LOD distances, and the grass pass
+   (streamed tiles, per-tuft data, wind + player-push vertex shader,
+   port of `plantGeometry`/`grassField`).
 4. **[planned] Shadows** — Bevy's directional cascades land with
    upstream work; baseline uses a single shadowed directional light.
    Texel snapping and cascade tuning ports the original's parameters.
@@ -207,10 +208,12 @@ The Bevy-native translation, in dependency order:
    cloud panorama shader ports directly into a Bevy sky material
    (render-to-texture or fullscreen pass), and a PMREM-style
    environment capture supplies ambient specular (Bevy environment map).
-6. **[planned] Atmosphere + storm** — height/distance haze in the
-   terrain/foliage fragment shaders (Bevy `Fog` extension), storm fog as
-   a shared material extension applied to every lit world material —
-   the original's `patchStormFog`, expressed as a Bevy material plugin.
+6. **[baseline done] Atmosphere + storm** — distance haze via Bevy
+   `DistanceFog` on the camera (linear falloff into the clear colour,
+   so the far rings dissolve instead of ending). Still planned: height
+   haze in the fragment shaders and storm fog as a shared material
+   extension applied to every lit world material — the original's
+   `patchStormFog`, expressed as a Bevy material plugin.
 7. **[planned] Post** — Bevy post-processing: tonemapping (built-in),
    bloom, AO (SSAO crate or custom), colour grade LUT.
 8. **[planned] Characters** — the `ual-armed.glb` pipeline ports

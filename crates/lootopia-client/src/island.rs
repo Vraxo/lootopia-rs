@@ -13,6 +13,7 @@ use bevy::prelude::*;
 use bevy::render::mesh::{Indices, Mesh, Meshable};
 use bevy::render::render_asset::RenderAssetUsages;
 use bevy::render::render_resource::PrimitiveTopology;
+use lootopia_core::biome::vertex_color_at;
 use lootopia_core::terrain::{height_grid, terrain_profile_at, SEA_LEVEL, TERRAIN_HALF_SIZE, TERRAIN_SEGMENTS, TERRAIN_SIZE};
 
 /// Sun position relative to the island, matching the original's sky rig.
@@ -49,8 +50,10 @@ fn setup_lighting(mut commands: Commands) {
 }
 
 fn build_island(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials: ResMut<Assets<StandardMaterial>>) {
+    // The terrain carries its colours per vertex (see `lootopia_core::biome`);
+    // white here so the attribute shades alone.
     let terrain_mat = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.30, 0.46, 0.20),
+        base_color: Color::WHITE,
         perceptual_roughness: 1.0,
         metallic: 0.0,
         ..default()
@@ -159,6 +162,7 @@ fn spawn_patch(
     let mut positions = Vec::with_capacity(side * side);
     let mut normals = Vec::with_capacity(side * side);
     let mut uvs = Vec::with_capacity(side * side);
+    let mut colors = Vec::with_capacity(side * side);
     for iz in 0..side {
         for ix in 0..side {
             let at = (iz + 1) * pad + ix + 1;
@@ -170,6 +174,7 @@ fn spawn_patch(
             let nz = heights[at - pad] - heights[at + pad];
             let inv = 1.0 / (nx * nx + (2.0 * step) * (2.0 * step) + nz * nz).sqrt();
             normals.push([nx * inv, 2.0 * step * inv, nz * inv]);
+            colors.push(vertex_color_at(x, z));
         }
     }
     let mut indices = Vec::with_capacity(cells * cells * 6);
@@ -184,6 +189,7 @@ fn spawn_patch(
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
     mesh.insert_indices(Indices::U32(indices));
     commands.spawn((
         Name::new("terrain"),

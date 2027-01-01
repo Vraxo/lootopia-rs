@@ -6,6 +6,7 @@
 //! in against terrain, and the camera never dips below the ground.
 
 use bevy::input::mouse::AccumulatedMouseMotion;
+use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
 use bevy::window::{CursorGrabMode, PrimaryWindow};
 use lootopia_core::math::exp_damp;
@@ -72,7 +73,22 @@ impl Plugin for CameraPlugin {
 }
 
 fn spawn_camera(mut commands: Commands) {
-    commands.spawn((Name::new("camera"), Camera3d::default(), Transform::from_xyz(0.0, 30.0, 70.0)));
+    commands.spawn((
+        Name::new("camera"),
+        Camera3d::default(),
+        Transform::from_xyz(0.0, 30.0, 70.0),
+        // Distance haze: the far rings dissolve into the clear colour, so
+        // the playfield edge never reads as a mesh boundary.
+        DistanceFog {
+            color: crate::island::HAZE_COLOR,
+            directional_light_color: Color::NONE,
+            directional_light_exponent: 4.0,
+            falloff: FogFalloff::Linear {
+                start: 150.0,
+                end: 540.0,
+            },
+        },
+    ));
 }
 
 fn reset_rig(mut rig: ResMut<CameraRig>) {
