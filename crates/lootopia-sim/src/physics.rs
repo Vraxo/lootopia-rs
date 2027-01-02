@@ -243,8 +243,9 @@ mod tests {
         assert!(a.position.x < -0.49, "walked through a wall: x={}", a.position.x);
         assert!(!wall.blocks(a.position.x, a.position.z, CAPSULE_RADIUS), "stuck inside the wall");
 
-        // A 0.3 m step is traversed and stood upon.
-        let step = Collider::box_(0.0, 0.0, 2.0, 0.5, 0.3, ground, 0.0);
+        // A 0.3 m step is traversed and stood upon (box long enough that the
+        // 60-frame walk stays on top of it).
+        let step = Collider::box_(0.0, 0.0, 4.0, 0.5, 0.3, ground, 0.0);
         let mut b = spawn(-2.0, walk_height_at(-2.0, 0.0), 0.0);
         b.grounded = true;
         for _ in 0..60 {
@@ -286,8 +287,9 @@ mod tests {
         let floor = Collider::box_(0.0, 0.0, 2.0, 1.7, 0.12, ground + 0.24, 0.0);
         let roof = Collider::cylinder(0.0, 0.0, 2.6, 1.7, ground + 3.25);
         let colliders = [floor, roof];
-        // Drop from above the door: lands on the floor slab, not terrain.
-        let mut a = spawn(0.0, ground + 2.0, 0.0);
+        // Drop from under the roof volume (head starts below its base so
+        // the roof never ejects the capsule): lands on the floor slab.
+        let mut a = spawn(0.0, ground + 1.4, 0.0);
         for _ in 0..120 {
             move_body(&mut a, 0.0, 0.0, 1.0 / 60.0, &colliders, 1.8);
         }
@@ -348,8 +350,9 @@ mod tests {
         let shelf = Collider::box_(0.0, 0.0, 2.0, 2.0, 0.1, 2.5, 0.0);
         let s = support_at(0.0, 0.0, walk_height_at(0.0, 0.0) + SUPPORT_LOOKAHEAD, &[shelf]);
         assert!((s - walk_height_at(0.0, 0.0)).abs() < 1e-4, "shelf became floor: {s}");
-        // But it supports once the feet are up near it.
-        let s2 = support_at(0.0, 0.0, 2.55, &[shelf]);
+        // But it supports once the feet are up near it (top must be within
+        // the lookahead: feet 2.0 + 0.62 ≥ shelf top 2.6).
+        let s2 = support_at(0.0, 0.0, 2.62, &[shelf]);
         assert!((s2 - 2.6).abs() < 1e-4, "shelf top missed: {s2}");
         assert_eq!(add_box_span(&mut Vec::new(), 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 2.0), 0);
     }
