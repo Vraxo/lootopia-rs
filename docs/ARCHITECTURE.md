@@ -201,6 +201,20 @@ The Bevy-native translation, in dependency order:
    `patchLodFade`), scale-aware LOD distances, and the grass pass
    (streamed tiles, per-tuft data, wind + player-push vertex shader,
    port of `plantGeometry`/`grassField`).
+3b. **[baseline done] Settlements** — `lootopia-core::poi` ports the
+   village layout: four cottages per settlement (seeded dims from
+   `poi.ts`), per-POI palettes, and the exact collider assembly from
+   `cottage.ts` (floor slab, perimeter walls split around the door
+   gap, toggleable door collider, porch deck/steps/posts, roof
+   volume). The client renders the same volumes from primitives
+   (`client::buildings`) with swinging door leaves, emissive lamps,
+   and billboarded `Text2d` POI labels. Physics gained the analytic
+   subset of the original's grounding: autostep onto collider tops,
+   support lookahead, ceiling caps, least-penetration box push-out,
+   and disabled-collider skips so open doors are walkable. E toggles
+   the nearest door within 3 m. Remaining: kit textures, interiors'
+   furniture, chimney smoke, pooled interior point lights, and door
+   state over the network.
 4. **[planned] Shadows** — Bevy's directional cascades land with
    upstream work; baseline uses a single shadowed directional light.
    Texel snapping and cascade tuning ports the original's parameters.

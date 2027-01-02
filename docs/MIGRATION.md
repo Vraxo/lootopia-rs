@@ -32,7 +32,8 @@ Assets and procedural algorithms are reused; code structure is not.
 | `game/world/biomes.ts` | ecology masks (woodland/conifer/tall grass) | `core::biome` masks, shared by colours + placement | done |
 | `game/world/foliage/grassField.ts` | streamed GPU grass tiles, wind, player push | Bevy instance material, ported algorithm | planned |
 | `game/world/vegetation/*` | species geometry, InstanceField cross-dissolve LOD, VegetationDirector | `core::vegetation` placement + `client::vegetation` primitives → per-species gen + instancing | baseline (placement) |
-| `game/world/structures/*` | cottage kit, doors, interiors, lamps | Rust builders + colliders (same indices) | planned |
+| `game/world/structures/*` | cottage kit, doors, interiors, lamps | `core::poi` layout + colliders, `client::buildings` primitives, sim door toggle | baseline (volumes) |
+| `game/physics.ts` (analytic) | autostep, support lookahead, ceiling caps, door-gated colliders | `sim::physics::move_body` (same semantics, Rapier-free) | done |
 | `game/world/snow.ts` | snow biome, snowman POI | port with world gen | planned |
 | `game/world/stormWall.ts` | storm volume, storm fog injection | `client::storm` baseline → shader port | baseline |
 | `game/stormRules.ts` | timing + damage | `lootopia-core::storm` | done |

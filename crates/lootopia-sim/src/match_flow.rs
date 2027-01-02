@@ -25,6 +25,9 @@ pub enum MatchPhase {
 pub struct World {
     pub actors: Vec<Actor>,
     pub colliders: Vec<Collider>,
+    /// Door gates in deterministic (POI, slot) order; each points at its
+    /// gap collider, which movement skips while the door is open.
+    pub doors: Vec<lootopia_core::poi::DoorGate>,
     pub elapsed: f32,
     pub phase: MatchPhase,
     pub playlist: Playlist,
@@ -33,14 +36,28 @@ pub struct World {
 
 impl World {
     pub fn new(playlist: Playlist) -> Self {
+        let (colliders, doors) = lootopia_core::poi::build_island_colliders();
         Self {
             actors: Vec::new(),
-            colliders: Vec::new(),
+            colliders,
+            doors,
             elapsed: 0.0,
             phase: MatchPhase::Lobby,
             playlist,
             next_id: 1,
         }
+    }
+
+    /// Open/close a cottage door by gate index. Movement skips the gap
+    /// collider while it is open, so the interior is genuinely walkable.
+    pub fn set_door_open(&mut self, gate: usize, open: bool) {
+        let index = self.doors[gate].collider_index;
+        self.colliders[index].set_enabled(!open);
+    }
+
+    /// Is the door at `gate` currently open?
+    pub fn door_is_open(&self, gate: usize) -> bool {
+        !self.colliders[self.doors[gate].collider_index].is_enabled()
     }
 
     pub fn spawn_actor(&mut self, name: impl Into<String>, team: Team, position: glam::Vec3) -> ActorId {
@@ -68,6 +85,15 @@ impl World {
             let x = a.cos() * r;
             let z = a.sin() * r;
             actor.reset_for_match(glam::Vec3::new(x, terrain_height_at(x, z), z));
+            // The ring can land inside a cottage wall — eject before the
+            // match starts so nobody spawns inside geometry.
+            for _ in 0..8 {
+                let (before_x, before_z) = (actor.position.x, actor.position.z);
+                crate::physics::move_body(actor, 0.0, 0.0, 1.0 / 60.0, &self.colliders, 1.8);
+                if (actor.position.x - before_x).abs() < 1e-4 && (actor.position.z - before_z).abs() < 1e-4 {
+                    break;
+                }
+            }
         }
     }
 
@@ -125,5 +151,20 @@ mod tests {
             w.tick_storm(1.0 / 60.0);
         }
         assert!(!w.actor(id).unwrap().health.is_alive());
+    }
+
+    #[test]
+    fn doors_toggle_and_gate_movement() {
+        let mut w = World::new(Playlist::Solo);
+        assert_eq!(w.doors.len(), 20, "one door per cottage");
+        let gate = 0;
+        let idx = w.doors[gate].collider_index;
+        assert!(w.colliders[idx].is_enabled());
+        w.set_door_open(gate, true);
+        assert!(w.door_is_open(gate));
+        assert!(!w.colliders[idx].is_enabled());
+        w.set_door_open(gate, false);
+        assert!(!w.door_is_open(gate));
+        assert!(w.colliders[idx].is_enabled());
     }
 }

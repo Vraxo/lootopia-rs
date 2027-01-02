@@ -8,6 +8,7 @@
 use bevy::prelude::*;
 use bevy::window::{ExitCondition, Window, WindowPlugin, WindowResolution};
 
+mod buildings;
 mod camera;
 mod game_state;
 mod hud;
@@ -31,6 +32,7 @@ fn main() {
             game_state::GameStatePlugin,
             island::IslandPlugin,
             vegetation::VegetationPlugin,
+            buildings::BuildingsPlugin,
             player::PlayerPlugin,
             camera::CameraPlugin,
             storm::StormPlugin,
