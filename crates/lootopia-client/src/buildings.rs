@@ -11,7 +11,8 @@
 use bevy::math::primitives::Cuboid;
 use bevy::pbr::StandardMaterial;
 use bevy::prelude::*;
-use bevy::render::mesh::{Indices, Mesh, RenderAssetUsages};
+use bevy::render::mesh::{Indices, Mesh};
+use bevy::render::render_asset::RenderAssetUsages;
 use bevy::render::render_resource::PrimitiveTopology;
 use lootopia_core::poi::{
     cottage_ground, cottage_specs, house_look, DoorGate, BASE, DOOR_H, DOOR_W, EAVE, POI_NAMES,
@@ -100,9 +101,8 @@ fn spawn_labels(mut commands: Commands) {
 // ---------------------------------------------------------------------------
 
 fn box_part(
-    parent: &mut ChildSpawner,
+    parent: &mut ChildSpawnerCommands,
     meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
     size: (f32, f32, f32),
     at: (f32, f32, f32),
     material: &Handle<StandardMaterial>,
@@ -134,7 +134,7 @@ fn solid(
 /// One window: dark glass proud of the wall, trim board behind it.
 #[allow(clippy::too_many_arguments)]
 fn window(
-    parent: &mut ChildSpawner,
+    parent: &mut ChildSpawnerCommands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     px: f32,
@@ -147,8 +147,8 @@ fn window(
     trim: &Handle<StandardMaterial>,
 ) {
     let rot = Some(Quat::from_rotation_y(ry));
-    box_part(parent, meshes, materials, (ww, wh, 0.035), (px, y, pz), glass, rot);
-    box_part(parent, meshes, materials, (ww + 0.14, wh + 0.14, 0.05), (px, y, pz), trim, rot);
+    box_part(parent, meshes, (ww, wh, 0.035), (px, y, pz), glass, rot);
+    box_part(parent, meshes, (ww + 0.14, wh + 0.14, 0.05), (px, y, pz), trim, rot);
 }
 
 /// Vertical triangular prism closing a gable wall (flat-shaded).
@@ -177,7 +177,7 @@ fn gable_mesh(thickness: f32, half_width: f32, rise: f32) -> Mesh {
 }
 
 fn build_cottage(
-    parent: &mut ChildSpawner,
+    parent: &mut ChildSpawnerCommands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     spec: &lootopia_core::poi::CottageSpec,
@@ -209,23 +209,23 @@ fn build_cottage(
     });
 
     // Foundation slab: top at BASE.
-    box_part(parent, meshes, materials, (w + 0.2, 0.95, d + 0.2), (0.0, BASE - 0.475, 0.0), &stone, None);
+    box_part(parent, meshes, (w + 0.2, 0.95, d + 0.2), (0.0, BASE - 0.475, 0.0), &stone, None);
 
     // Interior floor boards, visible through the door.
-    box_part(parent, meshes, materials, (w - 0.08, 0.05, d - 0.08), (0.0, BASE - 0.025, 0.0), &timber, None);
+    box_part(parent, meshes, (w - 0.08, 0.05, d - 0.08), (0.0, BASE - 0.025, 0.0), &timber, None);
     // Table + lamp on it (cottageInterior.ts).
-    box_part(parent, meshes, materials, (1.15, 0.06, 0.7), (0.0, BASE + 0.75, d * 0.1), &timber, None);
-    box_part(parent, meshes, materials, (0.12, 0.12, 0.12), (0.0, BASE + 1.08, d * 0.1), &lamp, None);
+    box_part(parent, meshes, (1.15, 0.06, 0.7), (0.0, BASE + 0.75, d * 0.1), &timber, None);
+    box_part(parent, meshes, (0.12, 0.12, 0.12), (0.0, BASE + 1.08, d * 0.1), &lamp, None);
 
     // Walls: front split around the doorway, back, two sides.
     let panel_w = (w - DOOR_W) / 2.0;
     let panel_x = DOOR_W / 2.0 + panel_w / 2.0;
     for s in [-1.0f32, 1.0] {
-        box_part(parent, meshes, materials, (panel_w, h, WALL_T), (s * panel_x, BASE + h / 2.0, d / 2.0), &wall, None);
+        box_part(parent, meshes, (panel_w, h, WALL_T), (s * panel_x, BASE + h / 2.0, d / 2.0), &wall, None);
     }
-    box_part(parent, meshes, materials, (w, h, WALL_T), (0.0, BASE + h / 2.0, -d / 2.0), &wall, None);
+    box_part(parent, meshes, (w, h, WALL_T), (0.0, BASE + h / 2.0, -d / 2.0), &wall, None);
     for s in [-1.0f32, 1.0] {
-        box_part(parent, meshes, materials, (WALL_T, h, d), (s * w / 2.0, BASE + h / 2.0, 0.0), &wall, None);
+        box_part(parent, meshes, (WALL_T, h, d), (s * w / 2.0, BASE + h / 2.0, 0.0), &wall, None);
     }
 
     // Gables closing the roof at each side wall.
@@ -266,10 +266,10 @@ fn build_cottage(
     let cz = -d * 0.2;
     let top_y = ridge_y + 0.72;
     let bot_y = BASE + h - 0.2;
-    box_part(parent, meshes, materials, (0.66, top_y - bot_y, 0.56), (cx, (top_y + bot_y) / 2.0, cz), &brick, None);
-    box_part(parent, meshes, materials, (0.76, 0.1, 0.66), (cx, top_y - 0.12, cz), &brick, None);
-    box_part(parent, meshes, materials, (0.84, 0.1, 0.74), (cx, top_y - 0.02, cz), &brick, None);
-    box_part(parent, meshes, materials, (0.9, 0.07, 0.8), (cx, top_y + 0.065, cz), &stone, None);
+    box_part(parent, meshes, (0.66, top_y - bot_y, 0.56), (cx, (top_y + bot_y) / 2.0, cz), &brick, None);
+    box_part(parent, meshes, (0.76, 0.1, 0.66), (cx, top_y - 0.12, cz), &brick, None);
+    box_part(parent, meshes, (0.84, 0.1, 0.74), (cx, top_y - 0.02, cz), &brick, None);
+    box_part(parent, meshes, (0.9, 0.07, 0.8), (cx, top_y + 0.065, cz), &stone, None);
 
     // Windows: two on the front facade (wide cottages), two on the back,
     // one per side, an attic light in each gable.
@@ -291,9 +291,9 @@ fn build_cottage(
     }
 
     // Door frame (static) + leaf pivot at the hinge.
-    box_part(parent, meshes, materials, (0.09, DOOR_H + 0.09, 0.06), (-DOOR_W / 2.0 - 0.045, BASE + DOOR_H / 2.0, d / 2.0 + 0.02), &trim, None);
-    box_part(parent, meshes, materials, (0.09, DOOR_H + 0.09, 0.06), (DOOR_W / 2.0 + 0.045, BASE + DOOR_H / 2.0, d / 2.0 + 0.02), &trim, None);
-    box_part(parent, meshes, materials, (DOOR_W + 0.18, 0.09, 0.06), (0.0, BASE + DOOR_H + 0.045, d / 2.0 + 0.02), &trim, None);
+    box_part(parent, meshes, (0.09, DOOR_H + 0.09, 0.06), (-DOOR_W / 2.0 - 0.045, BASE + DOOR_H / 2.0, d / 2.0 + 0.02), &trim, None);
+    box_part(parent, meshes, (0.09, DOOR_H + 0.09, 0.06), (DOOR_W / 2.0 + 0.045, BASE + DOOR_H / 2.0, d / 2.0 + 0.02), &trim, None);
+    box_part(parent, meshes, (DOOR_W + 0.18, 0.09, 0.06), (0.0, BASE + DOOR_H + 0.045, d / 2.0 + 0.02), &trim, None);
     parent
         .spawn((
             Name::new("door"),
@@ -301,20 +301,20 @@ fn build_cottage(
             Transform::from_xyz(-DOOR_W / 2.0, BASE - 0.02, d / 2.0),
         ))
         .with_children(|leaf| {
-            box_part(leaf, meshes, materials, (DOOR_W - 0.04, DOOR_H - 0.02, 0.05), (DOOR_W / 2.0, DOOR_H / 2.0, 0.0), &door_mat, None);
-            box_part(leaf, meshes, materials, (0.05, 0.12, 0.06), (DOOR_W - 0.13, DOOR_H / 2.0, -0.03), &timber, None);
+            box_part(leaf, meshes, (DOOR_W - 0.04, DOOR_H - 0.02, 0.05), (DOOR_W / 2.0, DOOR_H / 2.0, 0.0), &door_mat, None);
+            box_part(leaf, meshes, (0.05, 0.12, 0.06), (DOOR_W - 0.13, DOOR_H / 2.0, -0.03), &timber, None);
         });
 
     // Porch: deck, two steps, corner posts.
     let porch_depth = 1.42;
     let porch_width = w * 0.66;
     let porch_front = d / 2.0 + porch_depth;
-    box_part(parent, meshes, materials, (porch_width, 0.12, porch_depth), (0.0, BASE - 0.03 - 0.06, d / 2.0 + porch_depth / 2.0), &timber, None);
+    box_part(parent, meshes, (porch_width, 0.12, porch_depth), (0.0, BASE - 0.03 - 0.06, d / 2.0 + porch_depth / 2.0), &timber, None);
     for i in 0..2u32 {
-        box_part(parent, meshes, materials, (1.3, 0.08, 0.155), (0.0, 0.04 + i as f32 * 0.08, porch_front + 0.1 + i as f32 * 0.165), &timber, None);
+        box_part(parent, meshes, (1.3, 0.08, 0.155), (0.0, 0.04 + i as f32 * 0.08, porch_front + 0.1 + i as f32 * 0.165), &timber, None);
     }
     for s in [-1.0f32, 1.0] {
-        box_part(parent, meshes, materials, (0.13, 2.12, 0.13), (s * (porch_width / 2.0 - 0.09), BASE + 1.05, porch_front - 0.12), &timber, None);
+        box_part(parent, meshes, (0.13, 2.12, 0.13), (s * (porch_width / 2.0 - 0.09), BASE + 1.05, porch_front - 0.12), &timber, None);
     }
 }
 
