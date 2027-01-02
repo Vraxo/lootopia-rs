@@ -136,7 +136,6 @@ fn solid(
 fn window(
     parent: &mut ChildSpawnerCommands,
     meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
     px: f32,
     pz: f32,
     ry: f32,
@@ -277,17 +276,17 @@ fn build_cottage(
     if w >= 4.2 {
         let slot = w / 2.0 - 0.92;
         for s in [-1.0f32, 1.0] {
-            window(parent, meshes, materials, s * slot, d / 2.0 + 0.02, 0.0, 0.62, 1.06, win_y, &glass, &trim);
+            window(parent, meshes, s * slot, d / 2.0 + 0.02, 0.0, 0.62, 1.06, win_y, &glass, &trim);
         }
     }
     for s in [-1.0f32, 1.0] {
-        window(parent, meshes, materials, s * w * 0.24, -d / 2.0 - 0.02, std::f32::consts::PI, 0.78, 1.06, win_y, &glass, &trim);
+        window(parent, meshes, s * w * 0.24, -d / 2.0 - 0.02, std::f32::consts::PI, 0.78, 1.06, win_y, &glass, &trim);
     }
-    window(parent, meshes, materials, w / 2.0 + 0.02, 0.0, std::f32::consts::FRAC_PI_2, 0.78, 1.06, win_y, &glass, &trim);
-    window(parent, meshes, materials, -w / 2.0 - 0.02, 0.0, -std::f32::consts::FRAC_PI_2, 0.78, 1.06, win_y, &glass, &trim);
+    window(parent, meshes, w / 2.0 + 0.02, 0.0, std::f32::consts::FRAC_PI_2, 0.78, 1.06, win_y, &glass, &trim);
+    window(parent, meshes, -w / 2.0 - 0.02, 0.0, -std::f32::consts::FRAC_PI_2, 0.78, 1.06, win_y, &glass, &trim);
     // Attic lights sit above the wall top, in the gable face.
     for s in [-1.0f32, 1.0] {
-        window(parent, meshes, materials, s * w / 2.0, 0.0, s * std::f32::consts::FRAC_PI_2, 0.42, 0.52, BASE + h + 0.42, &glass, &trim);
+        window(parent, meshes, s * w / 2.0, 0.0, s * std::f32::consts::FRAC_PI_2, 0.42, 0.52, BASE + h + 0.42, &glass, &trim);
     }
 
     // Door frame (static) + leaf pivot at the hinge.
