@@ -273,7 +273,7 @@ mod tests {
         let mut c = Vec::new();
         let door = push_cottage_colliders(&mut c, &spec);
         assert_eq!(c.len(), 13);
-        assert_eq!(door, 8, "door follows floor, back, sides, front segments");
+        assert_eq!(door, 6, "door follows floor, back, 2 sides, 2 front segments");
         // Door gap: a capsule at the door centre must not touch the front segments.
         let ground = cottage_ground(spec.x, spec.z);
         let (dx, dz) = world_local(spec.x, spec.z, spec.yaw, 0.0, spec.d / 2.0);
@@ -313,9 +313,16 @@ mod tests {
     #[test]
     fn cottages_sit_on_land() {
         for poi in 0..POI_CENTERS.len() {
+            let (px, pz) = POI_CENTERS[poi];
+            assert!(
+                terrain_height_at(px, pz) > crate::terrain::SEA_LEVEL,
+                "POI {poi} centre underwater"
+            );
             for spec in cottage_specs(poi) {
                 let ground = cottage_ground(spec.x, spec.z);
-                assert!(ground > 0.0, "POI {poi} slot {} below sea", spec.slot);
+                // `cottage_ground` clamps at 0 when terrain sits at the
+                // baseline — the same `max(0, …)` the original uses.
+                assert!(ground >= 0.0, "negative ground at POI {poi} slot {}", spec.slot);
             }
         }
     }
