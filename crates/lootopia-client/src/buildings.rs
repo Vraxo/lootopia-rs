@@ -100,7 +100,7 @@ fn spawn_labels(mut commands: Commands) {
 // ---------------------------------------------------------------------------
 
 fn box_part(
-    parent: &mut ChildBuilder,
+    parent: &mut ChildSpawner,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     size: (f32, f32, f32),
@@ -134,7 +134,7 @@ fn solid(
 /// One window: dark glass proud of the wall, trim board behind it.
 #[allow(clippy::too_many_arguments)]
 fn window(
-    parent: &mut ChildBuilder,
+    parent: &mut ChildSpawner,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     px: f32,
@@ -177,7 +177,7 @@ fn gable_mesh(thickness: f32, half_width: f32, rise: f32) -> Mesh {
 }
 
 fn build_cottage(
-    parent: &mut ChildBuilder,
+    parent: &mut ChildSpawner,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     spec: &lootopia_core::poi::CottageSpec,

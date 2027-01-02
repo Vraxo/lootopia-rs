@@ -109,9 +109,12 @@ pub fn resolve_shot(shot: &Shot, actors: &[Actor], colliders: &[Collider]) -> Sh
     }
 
     for col in colliders {
+        if !col.is_enabled() {
+            continue; // open doors don't stop bullets either
+        }
         let t = match *col {
-            Collider::Cylinder { x, z, radius, height, base_y } => ray_vs_cylinder(shot.origin, shot.direction, x, z, radius, base_y, height),
-            Collider::Box { x, z, half_x, half_z, height, base_y, yaw } => ray_vs_box(shot.origin, shot.direction, x, z, half_x, half_z, base_y, height, yaw),
+            Collider::Cylinder { x, z, radius, height, base_y, .. } => ray_vs_cylinder(shot.origin, shot.direction, x, z, radius, base_y, height),
+            Collider::Box { x, z, half_x, half_z, height, base_y, yaw, .. } => ray_vs_box(shot.origin, shot.direction, x, z, half_x, half_z, base_y, height, yaw),
         };
         if let Some(t) = t {
             if t < best_t {
