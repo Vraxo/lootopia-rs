@@ -251,7 +251,6 @@ pub fn build_island_colliders() -> (Vec<Collider>, Vec<DoorGate>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collider::Collider;
 
     #[test]
     fn specs_are_deterministic_and_dimensioned() {
