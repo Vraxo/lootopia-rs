@@ -11,6 +11,7 @@
 //! - [`terrain`] island height field, roads, trails, biome masks
 //! - [`biome`] ecology masks + terrain vertex colours
 //! - [`vegetation`] deterministic tree/rock placement
+//! - [`poi`] settlements: cottage layout, palettes, colliders, doors
 //! - [`storm`] storm timing + damage rules
 //! - [`weapons`] weapon table (data, not branches)
 //! - [`movement`] UE-style ground integrator + slide physics
@@ -21,6 +22,7 @@ pub mod collider;
 pub mod math;
 pub mod movement;
 pub mod noise;
+pub mod poi;
 pub mod rng;
 pub mod storm;
 pub mod terrain;

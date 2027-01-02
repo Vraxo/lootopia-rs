@@ -8,6 +8,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use lootopia_core::collider::Collider;
 use lootopia_core::storm::storm_damage_for_radius;
 use lootopia_core::weapons::WEAPON_DEFS;
 use lootopia_protocol::{
@@ -29,6 +30,8 @@ pub struct Room {
     peers: HashMap<u64, PeerState>,
     tx: tokio::sync::broadcast::Sender<String>,
     elapsed: f32,
+    /// Island colliders (cottage volumes), shared with the client's sim.
+    colliders: Vec<Collider>,
 }
 
 pub struct PeerState {
@@ -57,6 +60,7 @@ impl Rooms {
             peers: HashMap::new(),
             tx: tokio::sync::broadcast::channel(64).0,
             elapsed: 0.0,
+            colliders: lootopia_core::poi::build_island_colliders().0,
         });
         room.peers.insert(conn, PeerState { name: join.name, state: None });
         (conn, room.tx.subscribe())
@@ -110,7 +114,7 @@ impl Rooms {
             weapon: shot.weapon as usize,
             shooter: conn,
         };
-        if let lootopia_sim::combat::ShotResult::HitActor { target, damage, .. } = resolve_shot(&shot, &actors, &[]) {
+        if let lootopia_sim::combat::ShotResult::HitActor { target, damage, .. } = resolve_shot(&shot, &actors, &room.colliders) {
             if let Some(peer) = room.peers.get_mut(&target) {
                 if let Some(st) = &mut peer.state {
                     let hp = (st.health - damage).max(0.0);

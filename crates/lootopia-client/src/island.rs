@@ -7,7 +7,7 @@
 //! are merged here for a smaller baseline; per-tile culling returns with
 //! the vegetation pass).
 
-use bevy::math::primitives::{Capsule3d, Cylinder, Plane3d};
+use bevy::math::primitives::{Capsule3d, Plane3d};
 use bevy::pbr::StandardMaterial;
 use bevy::prelude::*;
 use bevy::render::mesh::{Indices, Mesh, Meshable};
@@ -120,23 +120,7 @@ fn build_island(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut ma
         MeshMaterial3d(sea_mat),
         Transform::from_xyz(0.0, SEA_LEVEL, 0.0),
     ));
-
-    // Placeholder POI markers: cylinders at each POI centre until the
-    // village kit is ported.
-    let poi_mat = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.75, 0.62, 0.35),
-        perceptual_roughness: 0.9,
-        ..default()
-    });
-    for (i, &(x, z)) in lootopia_core::terrain::POI_CENTERS.iter().enumerate() {
-        let y = lootopia_core::terrain::terrain_height_at(x, z);
-        commands.spawn((
-            Name::new(format!("poi-{i}")),
-            Mesh3d(meshes.add(Mesh::from(Cylinder::new(0.4, 3.0)))),
-            MeshMaterial3d(poi_mat.clone()),
-            Transform::from_xyz(x, y + 1.5, z),
-        ));
-    }
+    // Settlements (cottages, doors, labels) live in `buildings`.
 }
 
 /// Regular height-field patch; normals come from a padded height sample
